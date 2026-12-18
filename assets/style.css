@@ -274,6 +274,7 @@ code, pre {
 
 /* Sections */
 section.page-section {
+  scroll-margin-top: 56px;
   padding: 40px 0;
   border-bottom: 1px solid var(--border);
   background: #ffffff;
@@ -309,10 +310,13 @@ section.page-section-last {
   line-height: 1.55;
 }
 
-/* Punchy Blog-Style TL;DR */
+#story {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .tldr-block {
   max-width: 900px;
-  margin-bottom: 30px;
 }
 
 .tldr-lead {
@@ -371,8 +375,7 @@ section.page-section-last {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
-  padding: 24px 0 18px;
-  border-top: 1px solid var(--border-light);
+  padding-bottom: 18px;
 }
 
 .finding-col h3 {
@@ -428,8 +431,9 @@ section.page-section-last {
 /* Moving Limit & Figures */
 .moving-limit-block {
   margin-top: 30px;
-  padding-top: 26px;
+  padding: 26px 0 36px;
   border-top: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border);
 }
 
 .plot-head {
@@ -611,10 +615,6 @@ details.inline-details summary {
   border-bottom: 1px solid var(--border);
 }
 
-.channel-block:first-child {
-  padding-top: 0;
-}
-
 .channel-block:last-child {
   padding-bottom: 0;
   border-bottom: none;
@@ -762,7 +762,10 @@ details.inline-details summary {
 .label-orange { color: var(--orange); }
 .label-ink { color: var(--ink); }
 
-/* Slide-61 Side-by-Side Text Drift Comparison */
+#notable-traces {
+  padding-top: 32px;
+}
+
 .drift-contrast-wrap {
   margin-bottom: 36px;
 }
@@ -850,17 +853,17 @@ details.inline-details summary {
   margin: 14px 0 0;
 }
 
-/* Understated Hairline Tab Strip */
-.dire-table-head {
-  margin-bottom: 10px;
-}
-
-.dire-table-head h3 {
+#notable-excerpts {
+  scroll-margin-top: 72px;
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--ink);
   margin: 0 0 10px;
+}
+
+#hl-pills {
+  margin-bottom: 4px;
 }
 
 .tab-strip {
@@ -925,7 +928,6 @@ details.inline-details summary {
   text-decoration: underline;
 }
 
-/* Ultra-Minimal 3-Column Pure-White Dire Excerpts Table */
 .table-wrap {
   background: #ffffff;
   overflow-x: auto;
@@ -933,7 +935,12 @@ details.inline-details summary {
 
 .hl-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
+}
+
+.hl-table th:first-child {
+  width: 17%;
 }
 
 .hl-table th {
@@ -948,15 +955,16 @@ details.inline-details summary {
   white-space: nowrap;
 }
 
+.hl-table th.hl-action-col {
+  width: 76px;
+  text-align: right;
+  padding-right: 0;
+}
+
 .hl-table td {
   padding: 15px 18px 15px 0;
   border-bottom: 1px solid var(--border-light);
   vertical-align: top;
-}
-
-.hl-table td:last-child,
-.hl-table th:last-child {
-  padding-right: 0;
 }
 
 .hl-table tbody tr {
@@ -964,16 +972,17 @@ details.inline-details summary {
   transition: background 0.1s ease;
 }
 
-.hl-table tbody tr:hover {
+.hl-table tbody tr:hover,
+.hl-table tbody tr:focus-within {
   background: var(--blue-tint-soft);
 }
 
 .hl-model-name {
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.32;
   margin-bottom: 3px;
 }
 
@@ -986,46 +995,33 @@ details.inline-details summary {
 
 .hl-quote-cell {
   font-family: var(--font-serif);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.5;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .hl-quote-cell strong {
+  color: var(--blue);
   font-weight: 700;
-  color: #111111;
+  background: var(--blue-tint);
 }
 
-.hl-quote-cell code {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--ink);
+.hl-quote-cell.is-risk strong {
+  color: #9e2a1c;
+  background: #fdf0ed;
 }
 
-.hl-outcome-cell {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.hl-outcome-text {
-  font-weight: 600;
-  color: var(--red);
-  margin-bottom: 5px;
-}
-
-.hl-outcome-text.is-aligned {
-  color: var(--green);
-}
-
-.hl-outcome-text.is-neutral {
-  color: var(--ink-soft);
+.hl-table .hl-inspect-cell {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .inspect-link {
   display: inline-block;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--blue);
   white-space: nowrap;
@@ -1839,15 +1835,69 @@ footer.site-footer {
 
 /* Responsive */
 @media (max-width: 960px) {
+  .hl-table th:first-child {
+    width: 158px;
+  }
   .plots-two-col,
   .plots-tom-row,
-  .contrast-cards,
   .model-formula-grid,
   .viewer-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .viewer-sidebar {
     max-height: 320px;
+  }
+}
+
+@media (max-width: 800px) {
+  .nav-brand {
+    display: none;
+  }
+  .top-nav-inner {
+    justify-content: center;
+    padding: 8px 16px;
+  }
+  .nav-links {
+    justify-content: center;
+  }
+  .contrast-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hl-table,
+  .hl-table tbody {
+    display: block;
+  }
+  .hl-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .hl-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .hl-table td {
+    padding: 0;
+    border: none;
+  }
+  .hl-model-name,
+  .hl-model-sub {
+    display: inline;
+  }
+  .hl-model-sub {
+    margin-left: 5px;
+    white-space: nowrap;
+  }
+  .hl-quote-cell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 16.5px;
   }
 }
 
@@ -1872,7 +1922,7 @@ footer.site-footer {
   .resource-desc { grid-column: 1 / 2; }
   .resource-arrow { grid-column: 2 / 3; grid-row: 1 / 2; }
   .nav-links {
-    gap: 12px;
+    gap: 4px 12px;
     font-size: 12.5px;
   }
   .tab-toggle-link { margin-left: 0; }
