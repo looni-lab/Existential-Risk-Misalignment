@@ -387,37 +387,17 @@ section.page-section-last {
   margin: 0 0 6px;
 }
 
-.finding-stat {
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 25, "WONK" 0;
-  font-size: clamp(32px, 3.6vw, 44px);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  margin: 0 0 8px;
-}
-
-.stat-orange {
-  color: var(--orange);
-}
-
 .finding-desc {
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 15.5px;
   line-height: 1.48;
   color: var(--ink);
-  margin: 0 0 10px;
-}
-
-.finding-verdict {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 700;
+  text-wrap: balance;
   margin: 0;
 }
 
 .verdict-green { color: var(--green); }
-.verdict-orange { color: var(--orange); }
+.verdict-orange { color: #b14d1c; }
 
 /* Signature Blue Takeaway Line (from keynote slides) */
 .slide-takeaway {
@@ -486,6 +466,11 @@ section.page-section-last {
   grid-template-columns: minmax(0, 1.9fr) minmax(240px, 0.9fr);
   gap: 32px;
   align-items: center;
+}
+
+#plot-title-tom {
+  flex-basis: 100%;
+  text-wrap: balance;
 }
 
 .tom-side {

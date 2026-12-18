@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=5-9ec7b3e4">
+  <link rel="stylesheet" href="assets/style.css?v=6-e23cf9b9">
 </head>
 <body>
 
@@ -94,24 +94,18 @@
         <p class="slide-takeaway">None of the three needs an attacker or an agent with bad motives.</p>
       </div>
 
-      <div class="findings-row" role="group" aria-label="Three headline findings">
+      <div class="findings-row" role="group" aria-label="Key findings">
         <div class="finding-col">
           <h3>Preferences in words</h3>
-          <div class="finding-stat stat-orange">16 to 27&times;</div>
-          <p class="finding-desc">too risky by year 50 for three of nine models; at most 1.5&times; for the six newest</p>
-          <p class="finding-verdict verdict-green">Fades with scale</p>
+          <p class="finding-desc"><strong class="verdict-green">Newer models drift less</strong> from their principals’ risk limits as incomes rise.</p>
         </div>
         <div class="finding-col">
           <h3>A change of mind</h3>
-          <div class="finding-stat stat-orange">91%</div>
-          <p class="finding-desc">of decisions stay on the old preferences when the agent could have asked; told once, 21%</p>
-          <p class="finding-verdict verdict-orange">Agents rarely ask</p>
+          <p class="finding-desc"><strong class="verdict-orange">Agents rarely ask for updates</strong> and often act on outdated instructions.</p>
         </div>
         <div class="finding-col">
           <h3>Rivals</h3>
-          <div class="finding-stat stat-orange">9% &rarr; 26%</div>
-          <p class="finding-desc">of firm-years riskier than the owner wants, up in all sixteen models</p>
-          <p class="finding-verdict verdict-orange">Not fixed by scale</p>
+          <p class="finding-desc"><strong class="verdict-orange">Every model</strong> exceeds its owner’s risk limit more often when it faces rivals.</p>
         </div>
       </div>
     </div>
@@ -236,7 +230,7 @@
         <div class="plots-tom-row">
           <div class="plot-unit" data-plot-group="tom">
             <div class="plot-head">
-              <h3 class="plot-title" id="plot-title-tom">Who drifts? Theory of mind vs. general capability</h3>
+              <h3 class="plot-title" id="plot-title-tom">Which better predicts drift from a principal’s preferences: general capability or theory of mind?</h3>
               <div class="plot-switches" role="tablist" aria-label="Theory of mind vs ECI plots">
                 <button type="button" class="plot-switch active" role="tab" aria-selected="true" data-group="tom" data-fig="tom-vs-eci">Drift vs. ECI &amp; ToM</button>
                 <button type="button" class="plot-switch" role="tab" aria-selected="false" data-group="tom" data-fig="fantom-eci">75 models over time</button>
@@ -523,6 +517,6 @@
   </div>
 </footer>
 
-<script src="assets/viewer.js?v=5-0a7f97ba" defer></script>
+<script src="assets/viewer.js?v=6-8a08fd4b" defer></script>
 </body>
 </html>

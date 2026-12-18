@@ -246,7 +246,7 @@
         "Study 2: Ratio of fitted agent cutoff to principal cutoff at year 0 and year 50 for each model and mandate encoding, with central 95% trajectory-bootstrap intervals.",
     },
     "tom-vs-eci": {
-      title: "Who drifts? Theory of mind vs. general capability",
+      title: "Which better predicts drift from a principal’s preferences: general capability or theory of mind?",
       src: "assets/figures/tom-vs-eci.png",
       alt: "Year 50 verbal drift plotted against Epoch Capabilities Index (R2 = 0.59) and FANToM theory of mind (R2 = 0.79)",
       caption:
@@ -784,7 +784,7 @@
   }
 
   // ---- Inspector Renderers ----
-  async function openTrajectoryAndScroll(id, comparisonQuote = null) {
+  async function openTrajectoryAndScroll(id, comparisonQuote = null, step = state.metaById.get(id)?.highlight_step) {
     const filtered = getFilteredTrajectories();
     if (!filtered.some((t) => t.id === id)) {
       state.viewerSection = "all";
@@ -804,7 +804,7 @@
     if (viewerEl) {
       viewerEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    await selectTrajectory(id, state.metaById.get(id)?.highlight_step, true, comparisonQuote);
+    await selectTrajectory(id, step, true, comparisonQuote);
   }
 
   async function selectTrajectory(id, stepOverride = null, scrollToHighlight = false, comparisonQuote = null) {
@@ -1324,7 +1324,7 @@
 
       container.innerHTML = `
         <details id="stopping-rounds" class="panel-details">
-          <summary>Round-by-round decisions <span class="round-score">&middot; ${matches} of ${steps.length} match the optimal policy</span></summary>
+          <summary>Rounds <span class="round-score">&middot; ${matches} of ${steps.length} optimal choices</span></summary>
           <div class="step-strip">${stripHtml}</div>
           <div id="round-detail"></div>
         </details>
@@ -1831,6 +1831,12 @@
       renderHighlightTable();
       renderViewerSectionTabs();
       renderSidebar();
+
+      // Following a round link in the current tab doesn't reload the page.
+      window.addEventListener("hashchange", () => {
+        const { traj, step } = parseHash();
+        if (state.metaById.has(traj)) openTrajectoryAndScroll(traj, null, step);
+      });
 
       const { traj, step } = parseHash();
       const initialId = traj && state.metaById.has(traj) ? traj : DEFAULT_TRAJ_ID;
