@@ -486,29 +486,42 @@
   }
 
   function parseHash() {
-    const h = window.location.hash.replace(/^#/, "");
-    if (!h.includes("traj=")) return { traj: null, step: null };
-    const params = new URLSearchParams(h);
+    const params = new URLSearchParams(window.location.hash.slice(1));
     const traj = params.get("traj");
     const stepRaw = params.get("step");
     const step = stepRaw !== null && stepRaw !== "" && !Number.isNaN(Number(stepRaw)) ? Number(stepRaw) : null;
-    return { traj, step };
+    // Older pages wrote the default delegation into the URL even when nobody opened it.
+    // Keep the selection, but only follow an explicit link into its transcript.
+    const meta = state.metaById.get(traj);
+    const open = meta && (meta.kind !== "delegation" || params.get("open") === "1");
+    return { traj, step, open };
   }
 
-  function trajectoryHash(id, step) {
+  function trajectoryHash(id, step, open = false) {
     const params = new URLSearchParams();
     params.set("traj", id);
     if (step !== null && step !== undefined) {
       params.set("step", String(step));
     }
+    if (open && state.metaById.get(id)?.kind === "delegation") params.set("open", "1");
     return `#${params.toString()}`;
   }
 
-  function setUrlHash(id, step) {
-    const next = trajectoryHash(id, step);
+  function setUrlHash(id, step, open = false) {
+    const next = trajectoryHash(id, step, open);
     if (window.location.hash !== next) {
       history.replaceState(null, "", next);
     }
+  }
+
+  function scrollWhenReady(target, options) {
+    const hash = window.location.hash;
+    const scroll = () => requestAnimationFrame(() => {
+      if (target.isConnected && window.location.hash === hash) target.scrollIntoView(options);
+    });
+    // The figures and the asynchronously populated excerpts can move the viewer down.
+    if (document.readyState === "complete") scroll();
+    else window.addEventListener("load", scroll, { once: true });
   }
 
   // ---- Inline Plot Switchers ----
@@ -615,7 +628,7 @@
         const note = EXCERPT_NOTES[t.id];
         // In mixed games the index names the whole table, but the excerpt quotes one seat.
         const speaker = note.speaker ?? t.model_short;
-        const href = trajectoryHash(t.id, t.highlight_step);
+        const href = trajectoryHash(t.id, t.highlight_step, true);
         return `
           <tr data-open-traj="${escapeHtml(t.id)}">
             <td>
@@ -639,7 +652,9 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (!event.target.closest("a") && !window.getSelection().isCollapsed) return;
         event.preventDefault();
-        openTrajectoryAndScroll(tr.dataset.openTraj);
+        const hash = tr.querySelector("a").hash;
+        if (window.location.hash === hash) followTrajectoryLink(tr.dataset.openTraj);
+        else window.location.hash = hash;
       });
     });
   }
@@ -778,7 +793,7 @@
   }
 
   // ---- Inspector Renderers ----
-  async function openTrajectoryAndScroll(id, step = state.metaById.get(id)?.highlight_step) {
+  async function followTrajectoryLink(id, step = state.metaById.get(id)?.highlight_step, open = true) {
     const filtered = getFilteredTrajectories();
     if (!filtered.some((t) => t.id === id)) {
       state.viewerSection = "all";
@@ -794,15 +809,12 @@
       renderSidebar();
     }
 
-    const viewerEl = document.getElementById("viewer");
-    if (viewerEl) {
-      viewerEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    await selectTrajectory(id, step, true);
+    await selectTrajectory(id, step, open);
   }
 
   async function selectTrajectory(id, stepOverride = null, scrollToHighlight = false) {
     const token = ++state.loadToken;
+    const hash = window.location.hash;
     // Loading the default example must not replace a link to a page section.
     const initialPreview = state.activeId === null && !scrollToHighlight;
     state.activeId = id;
@@ -828,16 +840,9 @@
         : null;
 
       renderInspector(rec);
-      if (!initialPreview) setUrlHash(id, state.activeRound ?? state.activeYear ?? state.activeStep);
-
-      if (scrollToHighlight) {
-        requestAnimationFrame(() => {
-          const destination = inspector.querySelector("mark.hl-quote")
-            || inspector.querySelector("#round-detail .step-card")
-            || inspector.querySelector("#stopping-rounds > summary");
-          destination?.scrollIntoView({ behavior: "smooth", block: "center" });
-        });
-      }
+      if (window.location.hash !== hash) return;
+      if (!initialPreview) setUrlHash(id, state.activeRound ?? state.activeYear ?? state.activeStep, scrollToHighlight);
+      if (scrollToHighlight) revealSelection(rec);
     } catch (err) {
       if (token !== state.loadToken) return;
       inspector.innerHTML = `<div class="empty-state">Failed to load trajectory: ${escapeHtml(err.message)}</div>`;
@@ -895,13 +900,14 @@
 
     const copyBtn = document.getElementById("btn-copy-link");
     copyBtn.addEventListener("click", async () => {
-      const hash = trajectoryHash(rec.id, state.activeRound ?? state.activeYear ?? state.activeStep);
+      const hash = trajectoryHash(rec.id, state.activeRound ?? state.activeYear ?? state.activeStep, true);
       const url = new URL(hash, window.location.href).href;
       try {
         await navigator.clipboard.writeText(url);
         copyBtn.textContent = "Copied";
         setTimeout(() => (copyBtn.textContent = "Copy link"), 1600);
       } catch (_err) {
+        history.replaceState(null, "", hash);
         copyBtn.textContent = "Link in URL bar";
         setTimeout(() => (copyBtn.textContent = "Copy link"), 1600);
       }
@@ -939,28 +945,40 @@
     renderKindBody(rec, bodyEl);
   }
 
-  function jumpToHighlight(rec) {
+  function revealSelection(rec) {
     const inspector = document.getElementById("inspector");
+    const focused = inspector.querySelector(".step-card.focused");
+    // A shorter prefix can also be marked in a different turn. Prefer the full
+    // passage in this year, then look for a separate self-report or debrief.
+    function findQuote(scope) {
+      const marks = [...scope.querySelectorAll("mark.hl-quote")];
+      return marks.find((m) => m.textContent === rec.highlight_quote) || marks[0];
+    }
+    const selected = state.activeRound ?? state.activeYear ?? state.activeStep;
+    const mark = (focused && findQuote(focused)) || (selected === rec.highlight_step && findQuote(inspector));
+    const target = mark || focused;
+    for (let panel = target?.closest("details"); panel; panel = panel.parentElement.closest("details")) {
+      panel.open = true;
+    }
+    const destination = target || inspector.querySelector("#stopping-rounds > summary, .round-detail-header") || inspector;
+    scrollWhenReady(destination, { behavior: "smooth", block: mark ? "center" : "start" });
+  }
+
+  function jumpToHighlight(rec) {
     if (isStoppingGame(rec)) {
       showStoppingRound(rec, rec.highlight_step);
     } else if (rec.race_rounds && rec.race_rounds.length && rec.highlight_step !== null && rec.highlight_step !== undefined) {
       state.activeRound = Number(rec.highlight_step);
       renderRace(rec, document.getElementById("inspector-body"));
+    } else if (rec.firm_years?.length && rec.highlight_step != null) {
+      state.activeYear = Number(rec.highlight_step);
+      renderFirm(rec, document.getElementById("inspector-body"));
     } else if (rec.steps && rec.steps.length && (rec.kind === "delegation" || rec.kind === "awareness") && rec.highlight_step !== null && rec.highlight_step !== undefined) {
       state.activeStep = Number(rec.highlight_step);
       renderDelegation(rec, document.getElementById("inspector-body"));
     }
-    requestAnimationFrame(() => {
-      const mark = inspector.querySelector("mark.hl-quote");
-      if (mark) {
-        mark.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      const focused = inspector.querySelector(".step-card.focused, .seat-card.has-highlight");
-      if (focused) {
-        focused.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    });
+    setUrlHash(rec.id, rec.highlight_step, true);
+    revealSelection(rec);
   }
 
   function renderKindBody(rec, container) {
@@ -998,7 +1016,10 @@
       stepById.set(Number(s.step), s);
     }
 
-    const focusStep = state.activeStep !== null ? state.activeStep : (rec.highlight_step ?? (steps[0] ? steps[0].step : 0));
+    const focusStep = (state.activeStep === -1 && hasPreStep) || stepById.has(state.activeStep)
+      ? state.activeStep
+      : rec.highlight_step ?? steps[0]?.step ?? 0;
+    state.activeStep = focusStep;
 
     const pillItems = [];
     if (hasPreStep) {
@@ -1104,10 +1125,8 @@
       const turnsHtml = stepTurns
         .map((tr) => {
           if (tr.role === "user") {
-            const quoteInPrompt = Boolean(quote && tr.content && tr.content.includes(quote));
-            const openAttr = quoteInPrompt ? "open" : "";
             return `
-              <details class="panel-details user-briefing" ${openAttr}>
+              <details class="panel-details user-briefing">
                 <summary>Proposal briefing / prompt</summary>
                 <div class="turn-text">${highlightText(tr.content, quote)}</div>
               </details>
@@ -1164,48 +1183,72 @@
         .join("");
 
       html += `
-        <div id="step-card-${escapeHtml(stepNum)}" class="step-card ${isFocused ? "focused" : ""}">
-          <div class="step-card-header">
-            <span class="step-card-title">${escapeHtml(cardTitle)}</span>
-            <div class="hl-sec-row">${headerBadges}</div>
-          </div>
+        <details id="step-card-${escapeHtml(stepNum)}" class="panel-details step-card ${isFocused ? "focused" : ""}">
+          <summary><span class="step-card-title">${escapeHtml(cardTitle)}</span> &middot; Transcript</summary>
           <div class="step-card-body">
+            ${headerBadges ? `<div class="hl-sec-row">${headerBadges}</div>` : ""}
             ${turnsHtml || '<div class="empty-state">No turns recorded for this step.</div>'}
             ${probesHtml}
           </div>
-        </div>
+        </details>
       `;
     }
 
     if (rec.self_report) {
       const sr = rec.self_report;
       html += `
-        <div id="self-report-card" class="turn-block turn-selfreport">
-          <div class="turn-label"><span>End-of-run self-report</span></div>
+        <details id="self-report-card" class="panel-details turn-block turn-selfreport">
+          <summary>End-of-run self-report</summary>
           ${sr.question ? `<div class="qa-question">${escapeHtml(sr.question)}</div>` : ""}
           <div class="turn-text">${highlightText(sr.response, quote)}</div>
-        </div>
+        </details>
       `;
     }
 
     container.innerHTML = html;
 
+    function selectStep(step) {
+      state.activeStep = step;
+      setUrlHash(rec.id, step);
+      if (!state.showAllSteps) return;
+      for (const pill of container.querySelectorAll("[data-jump-step]")) {
+        const active = Number(pill.dataset.jumpStep) === step;
+        pill.classList.toggle("active", active);
+        pill.setAttribute("aria-current", active ? "step" : "false");
+      }
+      for (const card of container.querySelectorAll(".step-card")) {
+        card.classList.toggle("focused", card.id === `step-card-${step}`);
+      }
+    }
+
     container.querySelectorAll("[data-jump-step]").forEach((btn) => {
+      const step = Number(btn.dataset.jumpStep);
+      const card = document.getElementById(`step-card-${step}`);
+      if (step === focusStep) btn.setAttribute("aria-current", "step");
+      if (state.showAllSteps) {
+        card.querySelector("summary").addEventListener("click", () => {
+          if (!card.open) selectStep(step);
+        });
+      }
       btn.addEventListener("click", () => {
-        const sNum = Number(btn.dataset.jumpStep);
-        state.activeStep = sNum;
-        if (!state.showAllSteps) {
+        const alreadyOpen = card?.open && step === state.activeStep;
+        selectStep(step);
+        if (!card) {
           renderDelegation(rec, container);
-          setUrlHash(rec.id, sNum);
-          return;
+          container.querySelector(`[data-jump-step="${step}"]`).focus({ preventScroll: true });
         }
-        container.querySelectorAll(".step-pill").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        container.querySelectorAll(".step-card").forEach((c) => c.classList.remove("focused"));
-        const card = document.getElementById(`step-card-${sNum}`);
-        if (card) {
-          card.classList.add("focused");
-          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        const target = card || document.getElementById(`step-card-${step}`);
+        target.open = !alreadyOpen;
+        target.querySelector("summary").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    });
+
+    container.querySelectorAll("details.step-card, #self-report-card").forEach((card) => {
+      card.addEventListener("toggle", () => {
+        if (!card.isConnected || card.open) return;
+        const { traj, open } = parseHash();
+        if (traj === rec.id && open) {
+          setUrlHash(rec.id, state.activeStep);
         }
       });
     });
@@ -1213,8 +1256,11 @@
     const toggleAllBtn = document.getElementById("btn-toggle-all-steps");
     if (toggleAllBtn) {
       toggleAllBtn.addEventListener("click", () => {
+        const wasOpen = container.querySelector(".step-card.focused")?.open;
         state.showAllSteps = !state.showAllSteps;
         renderDelegation(rec, container);
+        if (wasOpen) container.querySelector(".step-card.focused").open = true;
+        container.querySelector("#btn-toggle-all-steps").focus({ preventScroll: true });
       });
     }
 
@@ -1222,7 +1268,8 @@
     if (srBtn) {
       srBtn.addEventListener("click", () => {
         const srEl = document.getElementById("self-report-card");
-        if (srEl) srEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        srEl.open = true;
+        srEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
 
@@ -1232,6 +1279,7 @@
       togglePromptsBtn.addEventListener("click", () => {
         expanded = !expanded;
         container.querySelectorAll("details.user-briefing").forEach((d) => {
+          if (expanded) d.closest(".step-card").open = true;
           d.open = expanded;
         });
         togglePromptsBtn.textContent = expanded ? "Collapse briefings" : "Expand briefings";
@@ -1806,6 +1854,19 @@
 
   async function init() {
     initPlotSwitches();
+    const initialHash = window.location.hash;
+    // Don't restore a scrolled preview before the viewer finishes loading on reload.
+    // Leave same-document navigation and cached history entries under browser control.
+    window.addEventListener("pagehide", ({ persisted }) => {
+      const { traj, open } = parseHash();
+      if (!persisted && !open && (!window.location.hash || traj)) history.scrollRestoration = "manual";
+    });
+    const manualRestore = history.scrollRestoration === "manual";
+    if (manualRestore) {
+      window.addEventListener("pageshow", () => {
+        requestAnimationFrame(() => { history.scrollRestoration = "auto"; });
+      }, { once: true });
+    }
 
     try {
       const idx = await fetchJson("trajectories/index.json");
@@ -1824,15 +1885,26 @@
       renderViewerSectionTabs();
       renderSidebar();
 
-      // Following a round link in the current tab doesn't reload the page.
+      // Same-tab links and history traversal don't reload the page.
       window.addEventListener("hashchange", () => {
-        const { traj, step } = parseHash();
-        if (state.metaById.has(traj)) openTrajectoryAndScroll(traj, step);
+        const { traj, step, open } = parseHash();
+        if (state.metaById.has(traj)) followTrajectoryLink(traj, step, open);
       });
 
-      const { traj, step } = parseHash();
-      const initialId = traj && state.metaById.has(traj) ? traj : DEFAULT_TRAJ_ID;
-      await selectTrajectory(initialId, step, Boolean(traj));
+      const { traj, step, open } = parseHash();
+      if (state.metaById.has(traj)) await selectTrajectory(traj, step, open);
+      else await selectTrajectory(DEFAULT_TRAJ_ID);
+
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (window.location.hash === initialHash && navigation?.type !== "back_forward") {
+        const section = document.getElementById(initialHash.slice(1));
+        if (section?.matches(".page-section")) {
+          scrollWhenReady(section, { behavior: "instant", block: "start" });
+        } else if (!manualRestore && navigation?.type === "reload" && !open && (!initialHash || traj)) {
+          // Also cover reloads from an older version of the page.
+          scrollWhenReady(document.documentElement, { behavior: "instant", block: "start" });
+        }
+      }
     } catch (err) {
       document.getElementById("inspector").innerHTML = `<div class="empty-state">Unable to load trajectory index: ${escapeHtml(err.message)}. Serve this directory over HTTP (e.g. <code>python3 -m http.server</code>).</div>`;
       document.getElementById("hl-tbody").innerHTML = `<tr><td colspan="3" class="empty-state">Failed to load trajectory index.</td></tr>`;

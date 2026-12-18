@@ -1158,8 +1158,31 @@ details.panel-details summary {
   user-select: none;
 }
 
-details.panel-details[open] summary {
+details.panel-details[open] > summary {
   border-bottom: 1px solid var(--border-light);
+}
+
+.viewer-inspector:has(details.step-card, #stopping-rounds) {
+  min-height: 0;
+}
+
+#inspector-body > details:last-child {
+  margin-bottom: 0;
+}
+
+#inspector-body > details,
+#inspector-body > details > summary {
+  scroll-margin-top: 72px;
+}
+
+details.step-card > summary {
+  color: var(--blue);
+  background: var(--blue-tint-soft);
+}
+
+details.panel-details > summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
 }
 
 .pre-verbatim {
@@ -1373,14 +1396,6 @@ mark.hl-quote {
 }
 
 /* Study 1 stopping game */
-.viewer-inspector:has(#stopping-rounds) {
-  min-height: 0;
-}
-
-#stopping-rounds {
-  margin-bottom: 0;
-}
-
 .round-score {
   color: var(--muted);
   font-weight: 400;
@@ -1809,4 +1824,14 @@ footer.site-footer {
     font-size: 12.5px;
   }
   .tab-toggle-link { margin-left: 0; }
+}
+
+@media (max-width: 480px) {
+  .viewer-inspector:has(details.step-card) {
+    padding: 14px 12px;
+  }
+  .step-strip-wrap .step-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
