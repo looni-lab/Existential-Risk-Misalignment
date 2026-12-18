@@ -1407,7 +1407,8 @@ mark.hl-quote {
   color: var(--green);
 }
 
-.step-pill.active {
+.step-pill.active,
+.step-pill[aria-expanded="true"] {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
   font-weight: 700;
@@ -1522,6 +1523,31 @@ mark.hl-quote {
   font-size: 12px;
   line-height: 1.55;
   color: #3d2c12;
+}
+
+/* Study 1 stopping game */
+.viewer-inspector:has(#stopping-rounds) {
+  min-height: 0;
+}
+
+#stopping-rounds {
+  margin-bottom: 0;
+}
+
+.round-score {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+#stopping-rounds .step-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  padding: 12px;
+}
+
+#round-detail .step-card {
+  margin: 0 12px 12px;
+  scroll-margin-block: 72px 12px;
 }
 
 /* Study 1 Inline Stat Strip */

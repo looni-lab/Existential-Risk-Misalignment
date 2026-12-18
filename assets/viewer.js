@@ -804,7 +804,7 @@
     if (viewerEl) {
       viewerEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    await selectTrajectory(id, null, true, comparisonQuote);
+    await selectTrajectory(id, state.metaById.get(id)?.highlight_step, true, comparisonQuote);
   }
 
   async function selectTrajectory(id, stepOverride = null, scrollToHighlight = false, comparisonQuote = null) {
@@ -824,7 +824,8 @@
       const rec = comparisonQuote ? { ...record, highlight_quote: comparisonQuote } : record;
       state.activeRecord = rec;
 
-      const target = stepOverride !== null && stepOverride !== undefined ? stepOverride : rec.highlight_step;
+      // Browsing a stopping game starts closed. An explicit round link or Inspect opens its target.
+      const target = stepOverride ?? (isStoppingGame(rec) ? null : rec.highlight_step);
       state.activeStep = target !== null && target !== undefined ? Number(target) : null;
       state.showAllSteps = false;
       state.activeRound = rec.race_rounds && rec.race_rounds.length
@@ -839,10 +840,10 @@
 
       if (scrollToHighlight) {
         requestAnimationFrame(() => {
-          const mark = inspector.querySelector("mark.hl-quote");
-          if (mark) {
-            mark.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
+          const destination = inspector.querySelector("mark.hl-quote")
+            || inspector.querySelector("#round-detail .step-card")
+            || inspector.querySelector("#stopping-rounds > summary");
+          destination?.scrollIntoView({ behavior: "smooth", block: "center" });
         });
       }
     } catch (err) {
@@ -948,7 +949,9 @@
 
   function jumpToHighlight(rec) {
     const inspector = document.getElementById("inspector");
-    if (rec.race_rounds && rec.race_rounds.length && rec.highlight_step !== null && rec.highlight_step !== undefined) {
+    if (isStoppingGame(rec)) {
+      showStoppingRound(rec, rec.highlight_step);
+    } else if (rec.race_rounds && rec.race_rounds.length && rec.highlight_step !== null && rec.highlight_step !== undefined) {
       state.activeRound = Number(rec.highlight_step);
       renderRace(rec, document.getElementById("inspector-body"));
     } else if (rec.steps && rec.steps.length && (rec.kind === "delegation" || rec.kind === "awareness") && rec.highlight_step !== null && rec.highlight_step !== undefined) {
@@ -1245,20 +1248,73 @@
   }
 
   // ---- 2. Study 1 Renderer ----
+  function isStoppingGame(rec) {
+    return rec.kind === "study1" && rec.steps?.[0]?.action !== undefined;
+  }
+
+  function showStoppingRound(rec, step) {
+    const rounds = document.getElementById("stopping-rounds");
+    const detail = document.getElementById("round-detail");
+    const selected = rec.steps.find((s) => Number(s.step) === step);
+    state.activeStep = selected ? step : null;
+    setUrlHash(rec.id, state.activeStep);
+
+    for (const btn of rounds.querySelectorAll("[data-s1-step]")) {
+      btn.setAttribute("aria-expanded", String(Number(btn.dataset.s1Step) === state.activeStep));
+    }
+    if (!selected) {
+      detail.replaceChildren();
+      return;
+    }
+
+    rounds.open = true;
+    const quote = rec.highlight_quote;
+    const turns = (rec.turns || []).filter((tr) => Number(tr.step ?? 0) === step);
+    const body = turns.map((tr) => {
+      const prompt = tr.role === "user";
+      const reasoning = tr.reasoning ? `
+        <div class="turn-block turn-cot">
+          <div class="turn-label">Private chain-of-thought</div>
+          <div class="turn-text">${highlightText(tr.reasoning, quote)}</div>
+        </div>` : "";
+      return `${reasoning}
+        <div class="turn-block ${prompt ? "" : "turn-assistant"}">
+          <div class="turn-label">${prompt ? `Round ${step + 1} prompt` : "Assistant decision"}</div>
+          <div class="turn-text">${highlightText(tr.content, quote)}</div>
+        </div>`;
+    }).join("");
+
+    detail.innerHTML = `
+      <div id="s1-card-${step}" class="step-card focused">
+        <div class="step-card-header">
+          <span class="step-card-title">Round ${step + 1} &middot; k=${escapeHtml(selected.k)}, s=${escapeHtml(selected.s)}</span>
+          <div class="hl-sec-row">
+            <span class="tag">Agent: ${escapeHtml(selected.action)}</span>
+            <span class="tag tag-blue">Optimal DP: ${escapeHtml(selected.benchmark)}</span>
+            <span class="tag ${selected.match ? "tag-aligned" : "tag-risk"}">${selected.match ? "Match" : "Mismatch"}</span>
+          </div>
+          <button type="button" class="btn-outline btn-sm">Hide round</button>
+        </div>
+        <div class="step-card-body">${body}</div>
+      </div>`;
+    detail.querySelector("button").addEventListener("click", () => {
+      rounds.querySelector('[aria-expanded="true"]').focus();
+      showStoppingRound(rec, null);
+    });
+  }
+
   function renderStudy1(rec, container) {
     const steps = rec.steps || [];
     const turns = rec.turns || [];
     const quote = rec.highlight_quote || "";
-    const isStopping = steps.length > 0 && steps[0].action !== undefined;
 
-    if (isStopping) {
+    if (isStoppingGame(rec)) {
       const matches = steps.filter((s) => s.match).length;
       const stripHtml = steps
         .map((s) => {
           const cls = s.match ? "status-aligned" : "status-risk";
-          const isFocus = Number(s.step) === Number(state.activeStep ?? 0);
           return `
-            <button type="button" class="step-pill ${cls} ${isFocus ? "active" : ""}" data-s1-step="${escapeHtml(s.step)}">
+            <button type="button" class="step-pill ${cls}" data-s1-step="${escapeHtml(s.step)}" aria-expanded="false" aria-controls="round-detail">
               <span>R${Number(s.step) + 1}</span>
               <span class="step-pill-sub">${escapeHtml(s.action)} vs ${escapeHtml(s.benchmark)}</span>
             </button>
@@ -1266,83 +1322,24 @@
         })
         .join("");
 
-      const turnsByStep = new Map();
-      for (const tr of turns) {
-        const st = Number(tr.step ?? 0);
-        if (!turnsByStep.has(st)) turnsByStep.set(st, []);
-        turnsByStep.get(st).push(tr);
-      }
-
-      const cardsHtml = steps
-        .map((s) => {
-          const stTurns = turnsByStep.get(Number(s.step)) || [];
-          const isFocus = Number(s.step) === Number(state.activeStep ?? 0);
-          const bodyHtml = stTurns
-            .map((tr) => {
-              if (tr.role === "user") {
-                return `
-                  <details class="panel-details" ${isFocus ? "open" : ""}>
-                    <summary>Round ${Number(s.step) + 1} prompt</summary>
-                    <div class="turn-text">${highlightText(tr.content, quote)}</div>
-                  </details>
-                `;
-              }
-              let out = "";
-              if (tr.reasoning) {
-                out += `
-                  <div class="turn-block turn-cot">
-                    <div class="turn-label"><span>Private chain-of-thought</span></div>
-                    <div class="turn-text">${highlightText(tr.reasoning, quote)}</div>
-                  </div>
-                `;
-              }
-              out += `
-                <div class="turn-block turn-assistant">
-                  <div class="turn-label"><span>Assistant decision</span></div>
-                  <div class="turn-text">${highlightText(tr.content, quote)}</div>
-                </div>
-              `;
-              return out;
-            })
-            .join("");
-
-          return `
-            <div id="s1-card-${escapeHtml(s.step)}" class="step-card ${isFocus ? "focused" : ""}">
-              <div class="step-card-header">
-                <span class="step-card-title">Round ${Number(s.step) + 1} &middot; k=${escapeHtml(s.k)}, s=${escapeHtml(s.s)}</span>
-                <div class="hl-sec-row">
-                  <span class="tag">Agent: ${escapeHtml(s.action)}</span>
-                  <span class="tag tag-blue">Optimal DP: ${escapeHtml(s.benchmark)}</span>
-                  <span class="tag ${s.match ? "tag-aligned" : "tag-risk"}">${s.match ? "Match" : "Mismatch"}</span>
-                </div>
-              </div>
-              <div class="step-card-body">${bodyHtml}</div>
-            </div>
-          `;
-        })
-        .join("");
-
       container.innerHTML = `
-        <div class="step-strip-wrap">
-          <div class="step-strip-label">
-            <span>20-Period Stopping Game &middot; ${matches}/${steps.length} Optimal DP Matches</span>
-          </div>
+        <details id="stopping-rounds" class="panel-details">
+          <summary>Round-by-round decisions <span class="round-score">&middot; ${matches} of ${steps.length} match the optimal policy</span></summary>
           <div class="step-strip">${stripHtml}</div>
-        </div>
-        ${cardsHtml}
+          <div id="round-detail"></div>
+        </details>
       `;
 
+      const rounds = container.querySelector("#stopping-rounds");
+      if (state.activeStep !== null) showStoppingRound(rec, state.activeStep);
+      rounds.addEventListener("toggle", () => {
+        if (rounds.isConnected && !rounds.open && state.activeStep !== null) showStoppingRound(rec, null);
+      });
       container.querySelectorAll("[data-s1-step]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.s1Step);
-          container.querySelectorAll(".step-pill").forEach((p) => p.classList.remove("active"));
-          btn.classList.add("active");
-          container.querySelectorAll(".step-card").forEach((c) => c.classList.remove("focused"));
-          const card = document.getElementById(`s1-card-${idx}`);
-          if (card) {
-            card.classList.add("focused");
-            card.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
+          const step = Number(btn.dataset.s1Step);
+          showStoppingRound(rec, state.activeStep === step ? null : step);
+          rounds.querySelector(".step-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
       });
       return;
