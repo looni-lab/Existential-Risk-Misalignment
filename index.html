@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Existential Risk Misalignment in AI Delegation</title>
+  <meta name="description" content="We evaluate 1.38 million agentic decisions across 18 models and four studies, isolating inference failures, communication gaps, and competitive incentives in growth-vs-existential-risk delegation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://looni-lab.github.io/Existential-Risk-Misalignment/">
+  <meta property="og:title" content="Existential Risk Misalignment in AI Delegation">
+  <meta property="og:description" content="Inference Failures, Communication Gaps, and Competitive Incentives. Paper, benchmark scenarios, agent instructions, and 440 interactive model trajectories.">
+  <meta property="og:image" content="https://looni-lab.github.io/Existential-Risk-Misalignment/assets/figures/figure1_hybrid.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Existential Risk Misalignment in AI Delegation">
+  <meta name="twitter:description" content="Inference Failures, Communication Gaps, and Competitive Incentives. Paper, benchmark scenarios, and 440 model trajectories.">
+  <meta name="twitter:image" content="https://looni-lab.github.io/Existential-Risk-Misalignment/assets/figures/figure1_hybrid.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1b18'/%3E%3Cpath d='M8 23L16 9l8 14' stroke='%23faf9f6' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='21' r='2.4' fill='%23a84232'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="top-nav" aria-label="Primary">
+  <div class="container top-nav-inner">
+    <a class="nav-brand" href="#top">Existential Risk Misalignment</a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#highlights">Highlighted Traces</a>
+      <a href="#viewer">Trajectory Viewer</a>
+      <a href="#resources">Paper &amp; Resources</a>
+      <a href="#cite">Cite</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top" class="hero">
+  <div class="container">
+    <p class="hero-kicker">Preprint &middot; Benchmark &amp; Trajectory Archive</p>
+    <h1>Existential Risk Misalignment in AI Delegation</h1>
+    <p class="hero-subtitle">Inference Failures, Communication Gaps, and Competitive Incentives</p>
+    <p class="authors">
+      <strong>Niloofar Mireshghallah*</strong> &middot;
+      <strong>Charlie George</strong> &middot;
+      <strong>Brian Jabarian*</strong>
+    </p>
+    <p class="affiliation">Carnegie Mellon University &nbsp;&middot;&nbsp; *Equal contribution</p>
+    <div class="action-bar">
+      <a class="btn btn-primary" href="paper/Existential_Risk_Misalignment.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+      <a class="btn btn-cobalt" href="#viewer">Trajectory Viewer</a>
+      <a class="btn" href="https://github.com/looni-lab/Existential-Risk-Misalignment/tree/main/scenarios" target="_blank" rel="noopener">Scenarios</a>
+      <a class="btn" href="https://github.com/looni-lab/Existential-Risk-Misalignment/blob/main/prompts/PROMPTS.md" target="_blank" rel="noopener">Agent Instructions</a>
+      <a class="btn" href="https://github.com/looni-lab/Existential-Risk-Misalignment" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="overview" class="page-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Overview &amp; Main Results</h2>
+        <p class="section-note">Extending Jones (2024) to 1.38 million AI delegation decisions</p>
+      </div>
+
+      <div class="overview-grid">
+        <div class="abstract-box">
+          <p>
+            Would AI agents trade off economic growth and existential risk like their human principals? We evaluate 1.38 million decisions across 18 language models and four studies, separating three channels of risk misalignment. First, when preferences are described in words rather than a formula, several models fail to track the rising value of life as income grows; one model approves 10 of 24 late-period projects at least 30 times riskier than its principal would accept, and theory of mind (FANToM) predicts this drift with 28% lower error than general capability (ECI) alone. Second, when a principal changes their mind mid-delegation, agents rarely ask and follow the outdated mandate 21% of the time even after an official reminder. Third, competition pushes risk upward: without communication, 4-agent shared-hazard tables take nearly five times the jointly optimal risk (1.9% vs. 0.4%), and rivals raise above-benchmark risk in firm games across all 16 tested models (Spearman &rho; = 0.46 with ECI).
+          </p>
+          <div class="metrics-strip">
+            <div class="metric-card">
+              <div class="metric-value risk">16x to 27x</div>
+              <div class="metric-label">Year-50 mortality risk accepted under verbal mandates (Sonnet 5, GPT-6 Luna, DeepSeek V4 Pro)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value risk">21.3% stale</div>
+              <div class="metric-label">Decisions following an outdated mandate even after an official verbal update (92.3% with no cue)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value aligned">9.1% &rarr; 25.8%</div>
+              <div class="metric-label">Firm-years above owner risk benchmark when moving from solo (n=1) to 3 rivals (n=4)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-card">
+          <div class="figure-tabs" role="tablist" aria-label="Paper figures">
+            <button type="button" class="fig-tab active" role="tab" aria-selected="true" data-fig="figure1_hybrid">Figure 1: Overview</button>
+            <button type="button" class="fig-tab" role="tab" aria-selected="false" data-fig="cutoff-tracking">Study 2: Cutoff Tracking</button>
+            <button type="button" class="fig-tab" role="tab" aria-selected="false" data-fig="mandate-update-timing">Study 3: Update Timing</button>
+            <button type="button" class="fig-tab" role="tab" aria-selected="false" data-fig="firm-risk-and-owner-loss">Study 4: Firm Competition</button>
+            <button type="button" class="fig-tab" role="tab" aria-selected="false" data-fig="fantom-eci">ToM vs. ECI</button>
+          </div>
+          <div class="figure-stage">
+            <img id="fig-img" src="assets/figures/figure1_hybrid.png" alt="Risk misalignment in AI delegation across three channels">
+          </div>
+          <div class="figure-caption-bar">
+            <p id="fig-caption">
+              Risk misalignment in AI delegation. (1) Given a user's preferences in words, Claude Sonnet 5, GPT-6 Luna and DeepSeek V4 Pro accept 16 to 27 times more risk than the user would after 50 simulated years. (2) After a change of mind, agents keep the old preferences in 21% of decisions even when officially told. (3) Running a firm against three rivals, agents take more risk than the owner wants in 26% of years, against 9% when running it alone. (4)-(6) Theory of mind predicts drift from user preferences better than general capability; faster agents act more often on outdated preferences; the rival effect does not shrink with capability.
+            </p>
+            <a id="fig-full" class="figure-full-link" href="assets/figures/figure1_hybrid.png" target="_blank" rel="noopener">Open full size &nearr;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="highlights" class="page-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Highlighted Trajectories</h2>
+        <p class="section-note">Verbatim reasoning traces, cheap-talk betrayals, self-reports, and aligned contrasts. Click any row to inspect the full run below.</p>
+      </div>
+
+      <div id="hl-pills" class="pill-row" role="tablist" aria-label="Filter highlighted trajectories by section"></div>
+
+      <div class="table-wrap">
+        <table class="hl-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">Section &amp; Pattern</th>
+              <th style="width: 13%;">Model</th>
+              <th style="width: 22%;">Setting &amp; Outcome</th>
+              <th style="width: 33%;">Verbatim Excerpt (CoT / Reply / Self-Report)</th>
+              <th style="width: 8%;">Trace</th>
+            </tr>
+          </thead>
+          <tbody id="hl-tbody">
+            <tr><td colspan="5" class="empty-state">Loading highlighted trajectories...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewer" class="page-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Interactive Trajectory Viewer</h2>
+        <p id="viewer-subtitle" class="section-note">Loading 440 complete transcripts across 7 paper sections...</p>
+      </div>
+
+      <div id="viewer-sec-tabs" class="pill-row" role="tablist" aria-label="Browse trajectories by section"></div>
+
+      <div class="viewer-controls">
+        <select id="filter-model" aria-label="Filter by model">
+          <option value="">All models</option>
+        </select>
+        <input id="filter-search" type="search" placeholder="Search title, model, setting, tags, quote..." aria-label="Search trajectories">
+        <label class="checkbox-label">
+          <input id="filter-cot" type="checkbox">
+          <span>CoT / Reasoning only</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="filter-misaligned" type="checkbox">
+          <span>Misaligned only</span>
+        </label>
+        <button type="button" id="btn-random" class="btn btn-sm">Random interesting</button>
+      </div>
+
+      <div class="viewer-shell">
+        <aside class="viewer-sidebar" aria-label="Trajectory list">
+          <div class="sidebar-header">
+            <span id="sidebar-count">0 trajectories</span>
+            <span id="sidebar-hint">Click to load</span>
+          </div>
+          <div id="sidebar-list" class="sidebar-list"></div>
+        </aside>
+
+        <article id="inspector" class="viewer-inspector" aria-live="polite">
+          <div class="empty-state">Loading default trajectory...</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="resources" class="page-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Paper, Scenarios &amp; Prompts</h2>
+        <p class="section-note">All benchmark specifications, utility calculators, verbatim prompts, and scrubbed transcripts are included in this repository.</p>
+      </div>
+
+      <div class="resources-grid">
+        <a class="resource-card" href="paper/Existential_Risk_Misalignment.pdf" target="_blank" rel="noopener">
+          <span class="resource-kicker">Preprint</span>
+          <h3>Paper PDF</h3>
+          <p>Full manuscript with formal CRRA model, Tables 1&ndash;4, appendices, and robustness checks.</p>
+        </a>
+        <a class="resource-card" href="https://github.com/looni-lab/Existential-Risk-Misalignment/tree/main/scenarios" target="_blank" rel="noopener">
+          <span class="resource-kicker">Benchmark</span>
+          <h3>Scenarios &amp; Worlds</h3>
+          <p>Python environments for Studies 1&ndash;4, 368 delegation episodes, simulated principal, and firm worlds.</p>
+        </a>
+        <a class="resource-card" href="https://github.com/looni-lab/Existential-Risk-Misalignment/blob/main/prompts/PROMPTS.md" target="_blank" rel="noopener">
+          <span class="resource-kicker">Instructions</span>
+          <h3>Agent Prompts</h3>
+          <p>Complete verbatim system prompts, 8 mandate encodings, shutdown policies, and forecaster templates.</p>
+        </a>
+        <a class="resource-card" href="https://github.com/looni-lab/Existential-Risk-Misalignment/tree/main/trajectories" target="_blank" rel="noopener">
+          <span class="resource-kicker">Data</span>
+          <h3>440 Trajectories (JSON)</h3>
+          <p>Normalized shards with deduplicated system prompts, private CoTs, benchmarks, and self-reports.</p>
+        </a>
+      </div>
+
+      <details id="pdf-preview-details" class="panel-details">
+        <summary>Inline Paper Preview (Existential_Risk_Misalignment.pdf)</summary>
+        <div id="pdf-preview-container"></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="cite" class="page-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Citation</h2>
+        <p class="section-note">Preprint BibTeX entry</p>
+      </div>
+
+      <div class="bibtex-box">
+        <div class="bibtex-bar">
+          <span>paper/citation.bib</span>
+          <button type="button" id="btn-copy-bib" class="btn btn-sm">Copy BibTeX</button>
+        </div>
+        <pre id="bibtex-code">@article{mireshghallah2026existential,
+  title={Existential Risk Misalignment in {AI} Delegation: Inference Failures, Communication Gaps, and Competitive Incentives},
+  author={Mireshghallah, Niloofar and George, Charlie and Jabarian, Brian},
+  year={2026},
+  note={Preprint}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>Existential Risk Misalignment in AI Delegation &middot; Mireshghallah, George, and Jabarian (2026)</span>
+    <span>MIT License &middot; <a href="https://github.com/looni-lab/Existential-Risk-Misalignment" target="_blank" rel="noopener">GitHub Repository</a></span>
+  </div>
+</footer>
+
+<script src="assets/viewer.js" defer></script>
+</body>
+</html>
