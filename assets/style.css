@@ -87,16 +87,6 @@ code, pre {
   box-decoration-break: clone;
 }
 
-.emph-blue {
-  color: var(--blue);
-  font-weight: 700;
-}
-
-.emph-red {
-  color: var(--red);
-  font-weight: 700;
-}
-
 /* Sticky Top Navigation */
 .top-nav {
   position: sticky;
@@ -368,36 +358,6 @@ section.page-section-last {
   line-height: 1.58;
   color: var(--ink);
 }
-
-/* Slide-74 Three-Column Headline Findings */
-.findings-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border-light);
-}
-
-.finding-col h3 {
-  font-family: var(--font-serif);
-  font-size: 17.5px;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 6px;
-}
-
-.finding-desc {
-  font-family: var(--font-serif);
-  font-size: 15.5px;
-  line-height: 1.48;
-  color: var(--ink);
-  text-wrap: balance;
-  margin: 0;
-}
-
-.verdict-green { color: var(--green); }
-.verdict-orange { color: #b14d1c; }
 
 /* Signature Blue Takeaway Line (from keynote slides) */
 .slide-takeaway {
@@ -750,85 +710,9 @@ details.inline-details summary {
   padding-top: 24px;
 }
 
-.drift-contrast-wrap {
-  margin-bottom: 36px;
-}
-
-.proposal-banner {
-  background: var(--blue-tint);
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 15.5px;
-  padding: 11px 16px;
-  border-radius: 6px;
-  margin-bottom: 14px;
-}
-
-.contrast-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.contrast-card {
-  appearance: none;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  width: 100%;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  cursor: pointer;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.contrast-card:hover {
-  border-color: var(--blue);
-  box-shadow: 0 2px 10px rgba(38, 87, 175, 0.08);
-}
-
-.contrast-card-risk:hover {
-  border-color: var(--red);
-  box-shadow: 0 2px 10px rgba(179, 38, 30, 0.08);
-}
-
-.contrast-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 11px;
-}
-
-.verdict-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 11px;
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.chip-green { background: var(--green); }
-.chip-red { background: var(--red); }
-
-.card-inspect {
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--blue);
-}
-
-.contrast-quote {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--ink);
+#notable-excerpts {
+  scroll-margin-top: 72px;
+  text-wrap: balance;
 }
 
 .excerpt-context {
@@ -837,28 +721,6 @@ details.inline-details summary {
   font-size: 15px;
   font-weight: 500;
   line-height: 1.5;
-}
-
-.contrast-quote .excerpt-context {
-  display: block;
-  margin-top: 6px;
-}
-
-.contrast-takeaway {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.45;
-  color: var(--ink);
-  margin: 14px 0 0;
-}
-
-#notable-excerpts {
-  scroll-margin-top: 72px;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 10px;
 }
 
 #hl-pills {
@@ -1885,9 +1747,6 @@ footer.site-footer {
   .nav-links {
     justify-content: center;
   }
-  .contrast-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .hl-table,
   .hl-table tbody {
     display: block;
@@ -1930,7 +1789,6 @@ footer.site-footer {
   .container {
     padding: 0 16px;
   }
-  .findings-row,
   .inline-stat-strip,
   .firm-strip {
     grid-template-columns: 1fr;

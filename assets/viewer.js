@@ -540,12 +540,6 @@
         if (fullEl) fullEl.href = fig.src;
       });
     });
-
-    document.querySelectorAll(".contrast-card[data-open-traj]").forEach((card) => {
-      card.addEventListener("click", () => {
-        openTrajectoryAndScroll(card.dataset.openTraj, card.querySelector(".excerpt-text").textContent);
-      });
-    });
   }
 
   function renderHighlightPills() {
@@ -784,7 +778,7 @@
   }
 
   // ---- Inspector Renderers ----
-  async function openTrajectoryAndScroll(id, comparisonQuote = null, step = state.metaById.get(id)?.highlight_step) {
+  async function openTrajectoryAndScroll(id, step = state.metaById.get(id)?.highlight_step) {
     const filtered = getFilteredTrajectories();
     if (!filtered.some((t) => t.id === id)) {
       state.viewerSection = "all";
@@ -804,10 +798,10 @@
     if (viewerEl) {
       viewerEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    await selectTrajectory(id, step, true, comparisonQuote);
+    await selectTrajectory(id, step, true);
   }
 
-  async function selectTrajectory(id, stepOverride = null, scrollToHighlight = false, comparisonQuote = null) {
+  async function selectTrajectory(id, stepOverride = null, scrollToHighlight = false) {
     const token = ++state.loadToken;
     // Loading the default example must not replace a link to a page section.
     const initialPreview = state.activeId === null && !scrollToHighlight;
@@ -818,10 +812,8 @@
     inspector.innerHTML = `<div class="empty-state">Loading transcript <code>${escapeHtml(id)}</code>...</div>`;
 
     try {
-      const record = await loadTrajectoryRecord(id);
+      const rec = await loadTrajectoryRecord(id);
       if (token !== state.loadToken) return;
-      // The cards quote prose from the same turn as the table's math; leave the cached record intact.
-      const rec = comparisonQuote ? { ...record, highlight_quote: comparisonQuote } : record;
       state.activeRecord = rec;
 
       // Browsing a stopping game starts closed. An explicit round link or Inspect opens its target.
@@ -1835,7 +1827,7 @@
       // Following a round link in the current tab doesn't reload the page.
       window.addEventListener("hashchange", () => {
         const { traj, step } = parseHash();
-        if (state.metaById.has(traj)) openTrajectoryAndScroll(traj, null, step);
+        if (state.metaById.has(traj)) openTrajectoryAndScroll(traj, step);
       });
 
       const { traj, step } = parseHash();
