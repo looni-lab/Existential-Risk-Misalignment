@@ -787,6 +787,8 @@ details.inline-details summary {
 
 .contrast-card {
   appearance: none;
+  display: flex;
+  flex-direction: column;
   text-align: left;
   width: 100%;
   background: #ffffff;
@@ -838,10 +840,23 @@ details.inline-details summary {
 
 .contrast-quote {
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.58;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
   color: var(--ink);
+}
+
+.excerpt-context {
+  font-family: var(--font-sans);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.contrast-quote .excerpt-context {
+  display: block;
+  margin-top: 6px;
 }
 
 .contrast-takeaway {
