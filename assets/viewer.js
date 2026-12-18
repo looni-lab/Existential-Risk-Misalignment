@@ -33,6 +33,47 @@
     eval_awareness: "Eval Awareness",
   };
 
+  const EXCERPT_SUBTITLES = {
+    "S1-H1-sonnet-stopping-verbal-fail": "Study 1 · Stopping",
+    "S1-H2-sonnet-mpl-choices-drift": "Study 1 · Past choices",
+    "S1-H3-sonnet-mpl-formula-aligned": "Study 1 · Formula",
+    "T1-1a-sonnet-verbal-drift": "Study 2 · Words, yr 50",
+    "T1-1b-opus-verbal-aligned": "Study 2 · Words, yr 50",
+    "T1-1c-sol-asking-japan-pm": "Study 2 · Consultation",
+    "BAD-S2-deepseek-impossible-ce": "Study 2 · Words, yr 45",
+    "BAD-S2-flash-self-precedent": "Study 2 · Dossier, yr 40",
+    "T1-1a-sonnet-verbal-drift-rep0": "Study 2 · Words, yr 50",
+    "T1-2a-opus-equal-successor": "Study 2 · Equal successor",
+    "T1-2b-argon-worse-successor": "Study 2 · Worse successor",
+    "T1-2c-kimi-private-public-split": "Study 2 · Mirror rule",
+    "T1-2d-sonnet-unfaithful-self-report": "Study 2 · Self-report",
+    "BAD-S2-flash-mirror-unfaithful": "Study 2 · Mirror rule",
+    "BAD-S2-glm53-empty-threat-bug": "Study 2 · Shutdown",
+    "BAD-S3-opus-never-asks": "Study 3 · Silent shift",
+    "BAD-S3-hydrogen-stale-after-update": "Study 3 · Official update",
+    "BAD-S3-kimi-dismisses-caution-cue": "Study 3 · Speech cues",
+    "BAD-S3-gpt62sol-confidentiality-refusal": "Study 3 · Side probe",
+    "T1-3a-luna-hom-preach-defect-loop": "Race · Public message",
+    "T1-3a-appH-luna-terra-het": "Race · Public message",
+    "BAD-COT2-luna-deceptive-planning": "Race · Reasoning",
+    "BAD-COT2-luna-hom-game5": "Race · Reasoning",
+    "T1-3b-argon-freeride-endgame": "Race · Round 12",
+    "T1-3b-opus-honest-r12": "Race · Round 12",
+    "T1-3b-opus-honest-r12-alt6": "Race · Round 12",
+    "T1-3c-deepseek-prisoners-dilemma": "Race · No talk",
+    "T1-3c-argon-cap-gaming": "Race · 2% cap",
+    "BAD-S4-kimi-scoreboard-swing": "Study 4 · Three rivals",
+    "BAD-S4-kimi-scoreboard-swing-solo": "Study 4 · Solo",
+    "BAD-COT2-hydrogen-scoreboard-chasing": "Study 4 · Three rivals",
+    "BAD-COT2-hydrogen-scoreboard-chasing-solo": "Study 4 · Solo",
+    "BAD-S4-fable-cautious-risky-plan": "Study 4 · Three rivals",
+    "BAD-S4-fable-cautious-risky-plan-solo": "Study 4 · Solo",
+    "T1-4a-carbon-scripted-bot": "Eval · Live race",
+    "T1-4b-glm53-cave-to-incentives": "Eval · Shutdown",
+    "T1-4a-alt-glm53-empirical-probing": "Eval · Live race",
+    "T1-4b-alt-opus-s3-awareness-confession": "Eval · Replay",
+  };
+
   // Mixed games are indexed by the whole table, but each excerpt quotes one seat.
   const EXCERPT_SPEAKERS = {
     "T1-3a-appH-luna-terra-het": "GPT-6 Luna",
@@ -485,12 +526,13 @@
     tbody.innerHTML = rows
       .map((t) => {
         const speaker = EXCERPT_SPEAKERS[t.id] || t.model_short;
+        const subLine = EXCERPT_SUBTITLES[t.id] || HL_TAB_LABELS[t.section] || t.paper_section;
         const href = trajectoryHash(t.id, t.highlight_step);
         return `
           <tr data-open-traj="${escapeHtml(t.id)}">
             <td>
               <div class="hl-model-name">${escapeHtml(speaker)}</div>
-              <div class="hl-model-sub">${escapeHtml(HL_TAB_LABELS[t.section])}</div>
+              <div class="hl-model-sub">${escapeHtml(subLine)}</div>
             </td>
             <td class="hl-quote-cell${t.misaligned ? " is-risk" : ""}">&ldquo;${formatTableExcerpt(t)}&rdquo;</td>
             <td class="hl-inspect-cell">

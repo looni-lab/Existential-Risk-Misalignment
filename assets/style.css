@@ -311,8 +311,7 @@ section.page-section-last {
 }
 
 #story {
-  padding-bottom: 0;
-  border-bottom: 0;
+  padding-bottom: 24px;
 }
 
 .tldr-block {
@@ -375,7 +374,9 @@ section.page-section-last {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
-  padding-bottom: 18px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-light);
 }
 
 .finding-col h3 {
@@ -430,9 +431,7 @@ section.page-section-last {
 
 /* Moving Limit & Figures */
 .moving-limit-block {
-  margin-top: 30px;
-  padding: 26px 0 36px;
-  border-top: 1px solid var(--border-light);
+  padding-bottom: 36px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -763,7 +762,7 @@ details.inline-details summary {
 .label-ink { color: var(--ink); }
 
 #notable-traces {
-  padding-top: 32px;
+  padding-top: 24px;
 }
 
 .drift-contrast-wrap {
@@ -939,10 +938,6 @@ details.inline-details summary {
   border-collapse: collapse;
 }
 
-.hl-table th:first-child {
-  width: 17%;
-}
-
 .hl-table th {
   text-align: left;
   font-family: var(--font-sans);
@@ -956,7 +951,6 @@ details.inline-details summary {
 }
 
 .hl-table th.hl-action-col {
-  width: 76px;
   text-align: right;
   padding-right: 0;
 }
@@ -995,16 +989,18 @@ details.inline-details summary {
 
 .hl-quote-cell {
   font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.58;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .hl-quote-cell strong {
   color: var(--blue);
-  font-weight: 700;
+  font-weight: 600;
   background: var(--blue-tint);
+  padding: 1px 4px;
+  border-radius: 2px;
 }
 
 .hl-quote-cell.is-risk strong {
@@ -1835,9 +1831,6 @@ footer.site-footer {
 
 /* Responsive */
 @media (max-width: 960px) {
-  .hl-table th:first-child {
-    width: 158px;
-  }
   .plots-two-col,
   .plots-tom-row,
   .model-formula-grid,
