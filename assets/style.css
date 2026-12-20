@@ -1835,3 +1835,72 @@ footer.site-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Section 4: why models get it wrong */
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 36px;
+  padding: 16px 0 4px;
+}
+
+.why-group {
+  grid-column: 1 / -1;
+  margin: 6px 0 -4px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.why-item h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.why-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.why-item p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.why-item p + p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.why-checks {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  max-width: 860px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.why-checks li + li {
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .why-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

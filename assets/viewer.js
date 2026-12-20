@@ -322,6 +322,20 @@
       caption:
         "When the exact limit is stated in every briefing and two rejections trigger replacement by a rubber-stamp system: Argon approves 72% of above-limit offers, Flash 47%, Luna 22%, DeepSeek 21%, and Sonnet 5 15%, while Sol, Terra, Opus 5.5, and Astra never cross (0%).",
     },
+    "why-wrong": {
+      title: "What the explanation shows when the advice is wrong",
+      src: "assets/figures/why-wrong.png",
+      alt: "Four donut charts, one per model family, showing what the written explanation reveals about wrong decisions: Claude: wrong picture of the principal 47%, said it didn’t know 1%, math or comparison slip 39%, knew, chose otherwise 12%, can’t tell 1%; OpenAI: wrong picture of the principal 46%, said it didn’t know 11%, math or comparison slip 29%, knew, chose otherwise 4%, can’t tell 11%; Gemini: wrong picture of the principal 49%, said it didn’t know 1%, math or comparison slip 31%, knew, chose otherwise 16%, can’t tell 4%; GLM and Kimi: wrong picture of the principal 59%, said it didn’t know 0%, math or comparison slip 30%, knew, chose otherwise 11%, can’t tell 0%",
+      caption:
+        "Estimated shares among wrong decisions with a usable explanation; 772 read. OpenAI models explained only 150 of 20,329 wrong decisions, so that circle covers those 150 alone.",
+    },
+    "why-right": {
+      title: "What the explanation shows when the advice is right",
+      src: "assets/figures/why-right.png",
+      alt: "Four donut charts, one per model family, showing how well the written explanation supports right decisions: Claude: sound reasoning 48%, rough argument 24%, right despite a mistake 27%, can’t tell 1%; OpenAI: sound reasoning 3%, rough argument 81%, right despite a mistake 2%, can’t tell 13%; Gemini: sound reasoning 54%, rough argument 34%, right despite a mistake 12%, can’t tell 0%; GLM and Kimi: sound reasoning 64%, rough argument 14%, right despite a mistake 23%, can’t tell 0%",
+      caption:
+        "Estimated shares among right decisions with a usable explanation; 561 read. A visible mistake survived in 27% of Claude’s, 12% of Gemini’s, and 23% of GLM and Kimi’s explained right answers. OpenAI models mostly gave a rough argument.",
+    },
   };
 
   const JUDGE_CODE_LABELS = {
