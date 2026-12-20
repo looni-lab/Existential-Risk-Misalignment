@@ -421,6 +421,14 @@ section.page-section-last {
   margin-bottom: 32px;
 }
 
+.plot-wide.plot-last {
+  margin-bottom: 0;
+}
+
+.plots-two-col + .plot-wide {
+  margin-top: 36px;
+}
+
 .plots-tom-row {
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(240px, 0.9fr);

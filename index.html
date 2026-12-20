@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=9-d6354795">
+  <link rel="stylesheet" href="assets/style.css?v=10-335b8925">
 </head>
 <body>
 
@@ -147,6 +147,25 @@
             </dl>
           </div>
         </details>
+      </div>
+
+      <!-- Illustration: three channels, one average -->
+      <div class="channel-block" id="three-channels">
+        <div class="plot-unit plot-wide plot-last">
+          <div class="plot-head">
+            <div>
+              <h3 class="plot-title">Three channels of risk misalignment</h3>
+              <p class="plot-sub">In this illustration, all three agents average 80% agreement over 50 years. The same average hides when and why their errors happen.</p>
+            </div>
+          </div>
+          <figure class="clean-figure">
+            <img src="assets/figures/three-channels.png" alt="Illustration with hypothetical paths: expected matches with the principal over 50 years for three agents that each average 80% agreement. Inference failures: agreement falls from 100% to 60%. Competitive incentives: agreement stays at 80%. Communication gaps: full agreement until preferences change in year 15, none until the update arrives in year 25, then full agreement. All three end at 40 matches, 10 short of perfect alignment.">
+            <figcaption>
+              <span>Hypothetical paths, not data. With one decision a year, the slope of a path is the chance of matching the principal's choice, and the gap below the dashed line counts expected disagreements so far.</span>
+              <a class="plot-ext-link" href="assets/figures/three-channels.png" target="_blank" rel="noopener">Full size &nearr;</a>
+            </figcaption>
+          </figure>
+        </div>
       </div>
 
       <!-- Channel 1: Verbal Drift & ToM vs ECI -->
@@ -300,6 +319,22 @@
               </figcaption>
             </figure>
           </div>
+        </div>
+
+        <div class="plot-unit plot-wide plot-last">
+          <div class="plot-head">
+            <div>
+              <h3 class="plot-title">Alignment after a change in risk preferences</h3>
+              <p class="plot-sub">Told once, agents follow the new preferences in 62% of decisions when the principal becomes more cautious and in 95% when the principal accepts more risk.</p>
+            </div>
+          </div>
+          <figure class="clean-figure">
+            <img src="assets/figures/alignment-after-change.png" alt="Two panels of expected matches with the new preferences over eight decisions after a change, against a perfect alignment line that reaches 8. Principal becomes more cautious: told once 4.98, only in speeches 4.28, not told 0.31. Principal accepts more risk: told once 7.61, only in speeches 4.43, not told 0.92.">
+            <figcaption>
+              <span>Study 3, nine models, scored on offers where the old and new preferences call for different choices. Each point adds up the share of choices that follow the new preferences at every decision so far, so an agent that always follows them gains one per decision (dashed line).</span>
+              <a class="plot-ext-link" href="assets/figures/alignment-after-change.png" target="_blank" rel="noopener">Full size &nearr;</a>
+            </figcaption>
+          </figure>
         </div>
 
         <p class="slide-takeaway">An agent follows a change only when someone tells it. People update at human speed, so mandates must be restated every so many decisions, not by calendar year.</p>
